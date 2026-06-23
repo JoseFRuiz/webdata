@@ -67,14 +67,29 @@ nav.aristas{max-width:var(--ancho);margin:0 auto;padding:0 2rem;display:grid;gri
 .teoria-dialogo{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1rem}
 .dialogo-bloque{padding:1rem;border:1px solid var(--gris-claro)}
 .dialogo-bloque-label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gris);margin-bottom:.5rem}
-.barra-guardar{max-width:var(--ancho);margin:0 auto;padding:1rem 2rem;display:flex;align-items:center;gap:1rem;border-top:1px solid var(--gris-claro)}
-.btn-guardar{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.5rem 1.2rem;background:var(--negro);color:var(--crema);border:none;cursor:pointer;transition:background .15s}
-.btn-guardar:hover{background:var(--rojo)}
-.guardado-msg{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gris);text-transform:uppercase;letter-spacing:.08em;opacity:0;transition:opacity .3s}
-.guardado-msg.visible{opacity:1}
 footer{max-width:var(--ancho);margin:2rem auto 0;padding:1.2rem 2rem;border-top:2px solid var(--negro);display:flex;justify-content:space-between;align-items:center}
 footer p{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gris);text-transform:uppercase;letter-spacing:.08em}
 .gestus-label{font-family:'Playfair Display',serif;font-style:italic;font-size:.85rem;color:var(--rojo)}
+.seccion-tabla{max-width:var(--ancho);margin:0 auto;padding:2rem;border-top:2px solid var(--negro)}
+.tabla-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.tabla-titulo{font-family:'Playfair Display',serif;font-size:1.2rem}
+.tabla-acciones{display:flex;gap:.5rem}
+.btn-agregar{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.5rem 1.2rem;background:var(--rojo);color:var(--crema);border:none;cursor:pointer;transition:background .15s}
+.btn-agregar:hover{background:var(--negro)}
+.btn-csv{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.5rem 1.2rem;background:var(--negro);color:var(--crema);border:none;cursor:pointer;transition:background .15s}
+.btn-csv:hover{background:var(--rojo)}
+.tabla-wrap{overflow-x:auto;margin-top:.5rem}
+.tabla-datos{width:100%;border-collapse:collapse;font-size:.78rem}
+.tabla-datos th{font-family:'IBM Plex Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--crema);background:var(--negro);padding:.5rem .6rem;text-align:left;white-space:nowrap}
+.tabla-datos td{padding:.4rem .6rem;border-bottom:1px solid var(--gris-claro);vertical-align:top;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabla-datos tr:hover td{background:rgba(193,53,29,.04)}
+.tabla-datos .td-url{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--rojo);max-width:120px}
+.tabla-datos .td-url a{color:var(--rojo);text-decoration:none}
+.tabla-datos .td-url a:hover{text-decoration:underline}
+.btn-eliminar{background:none;border:none;color:var(--gris);cursor:pointer;font-size:.8rem;padding:0 .3rem}
+.btn-eliminar:hover{color:var(--rojo)}
+.tabla-vacia{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--gris);text-align:center;padding:2rem;border:1px dashed var(--gris-claro)}
+.tabla-contador{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--gris);text-transform:uppercase;letter-spacing:.08em}
 @media(max-width:640px){.intro,nav.aristas{grid-template-columns:1fr}.header{grid-template-columns:1fr}.superficie-grid{grid-template-columns:1fr}.teoria-dialogo{grid-template-columns:1fr}.arista-tab{border-right:none;border-bottom:1px solid var(--gris-claro)}}
 </style>
 </head>
@@ -198,10 +213,42 @@ footer p{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gris
 
 </div>
 
-<div class="barra-guardar">
-  <button class="btn-guardar" onclick="guardar()">Guardar / Descargar entradas</button>
-  <span class="guardado-msg" id="guardado-msg">Guardado</span>
-</div>
+<section class="seccion-tabla">
+  <div class="tabla-header">
+    <div>
+      <span class="tabla-titulo">Tabla de datos</span>
+      <span class="tabla-contador" id="tabla-contador"></span>
+    </div>
+    <div class="tabla-acciones">
+      <button class="btn-agregar" onclick="agregarATabla()">+ Agregar URL actual</button>
+      <button class="btn-csv" onclick="descargarCSV()">Descargar CSV</button>
+      <button class="btn-csv" onclick="borrarTabla()" style="background:transparent;color:var(--rojo);border:1px solid var(--rojo)">Borrar tabla</button>
+    </div>
+  </div>
+  <div class="tabla-wrap">
+    <table class="tabla-datos" id="tabla-datos">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Creadora</th>
+          <th>Fecha</th>
+          <th>Duración</th>
+          <th>Hashtags</th>
+          <th>Views</th>
+          <th>Likes</th>
+          <th>Comentarios</th>
+          <th>Compartidos</th>
+          <th>Guardados</th>
+          <th>Descripción</th>
+          <th>URL</th>
+        </tr>
+      </thead>
+      <tbody id="tabla-body"></tbody>
+    </table>
+    <div class="tabla-vacia" id="tabla-vacia">Pega una URL de TikTok arriba y haz clic en "+ Agregar URL actual"</div>
+  </div>
+</section>
+
 
 <footer>
   <p>Modellbuch · Maternar en TikTok · PUJ 2026</p>
@@ -414,19 +461,112 @@ function extraerDatosTikTok(url){
     });
 }
 
-function guardar(){
+let tablaFilas = JSON.parse(localStorage.getItem('modellbuch_tabla') || '[]');
+
+function agregarATabla(){
+  const url = g('video-url');
+  if(!url || !url.includes('tiktok.com')){
+    alert('Primero pega una URL de TikTok y espera a que se extraigan los datos.');
+    return;
+  }
+  if(tablaFilas.some(f => f.url === url)){
+    alert('Esta URL ya está en la tabla.');
+    return;
+  }
   leer();
-  const json=JSON.stringify(datos,null,2);
-  const blob=new Blob([json],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='modellbuch_entradas.json';
-  a.click();
-  const msg=document.getElementById('guardado-msg');
-  msg.textContent='Descargado · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
-  msg.classList.add('visible');
-  setTimeout(()=>msg.classList.remove('visible'),3000);
+  const d = datos[entradaActual];
+  const fila = {
+    url: url,
+    creadora: d.creadora,
+    fecha: d.fecha,
+    duracion: d.duracion,
+    hashtags: d.hashtags.join(', '),
+    views: extraerMetrica(d.metricas, 'views'),
+    likes: extraerMetrica(d.metricas, 'likes'),
+    comentarios: extraerMetrica(d.metricas, 'comentarios'),
+    compartidos: extraerMetrica(d.metricas, 'compartidos'),
+    guardados: extraerMetrica(d.metricas, 'guardados'),
+    descripcion: d.descripcion
+  };
+  tablaFilas.push(fila);
+  guardarTabla();
+  renderTabla();
 }
+
+function extraerMetrica(str, nombre){
+  if(!str) return '';
+  const match = str.match(new RegExp('([\\d.]+[kMB]?)\\s*' + nombre));
+  return match ? match[1] : '';
+}
+
+function eliminarFila(idx){
+  tablaFilas.splice(idx, 1);
+  guardarTabla();
+  renderTabla();
+}
+
+function guardarTabla(){
+  localStorage.setItem('modellbuch_tabla', JSON.stringify(tablaFilas));
+}
+
+function renderTabla(){
+  const body = document.getElementById('tabla-body');
+  const vacia = document.getElementById('tabla-vacia');
+  const contador = document.getElementById('tabla-contador');
+  body.innerHTML = '';
+  if(tablaFilas.length === 0){
+    vacia.style.display = 'block';
+    contador.textContent = '';
+    return;
+  }
+  vacia.style.display = 'none';
+  contador.textContent = ' — ' + tablaFilas.length + (tablaFilas.length === 1 ? ' registro' : ' registros');
+  tablaFilas.forEach((f, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><button class="btn-eliminar" onclick="eliminarFila('+i+')" title="Eliminar">×</button></td>' +
+      '<td>' + esc(f.creadora) + '</td>' +
+      '<td>' + esc(f.fecha) + '</td>' +
+      '<td>' + esc(f.duracion) + '</td>' +
+      '<td>' + esc(f.hashtags) + '</td>' +
+      '<td>' + esc(f.views) + '</td>' +
+      '<td>' + esc(f.likes) + '</td>' +
+      '<td>' + esc(f.comentarios) + '</td>' +
+      '<td>' + esc(f.compartidos) + '</td>' +
+      '<td>' + esc(f.guardados) + '</td>' +
+      '<td title="' + esc(f.descripcion) + '">' + esc(f.descripcion) + '</td>' +
+      '<td class="td-url"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.url).substring(0,30) + '…</a></td>';
+    body.appendChild(tr);
+  });
+}
+
+function esc(str){ const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
+
+function descargarCSV(){
+  if(tablaFilas.length === 0){ alert('La tabla está vacía.'); return; }
+  const cols = ['creadora','fecha','duracion','hashtags','views','likes','comentarios','compartidos','guardados','descripcion','url'];
+  const headers = ['Creadora','Fecha','Duración','Hashtags','Views','Likes','Comentarios','Compartidos','Guardados','Descripción','URL'];
+  const csvEsc = v => '"' + String(v||'').replace(/"/g,'""') + '"';
+  let csv = '﻿' + headers.map(csvEsc).join(',') + '\n';
+  tablaFilas.forEach(f => {
+    csv += cols.map(c => csvEsc(f[c])).join(',') + '\n';
+  });
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'modellbuch_datos_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function borrarTabla(){
+  if(tablaFilas.length === 0) return;
+  if(!confirm('¿Borrar todos los registros de la tabla?')) return;
+  tablaFilas = [];
+  guardarTabla();
+  renderTabla();
+}
+
+renderTabla();
 
 escribir(0);
 </script>
