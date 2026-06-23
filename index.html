@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modellbuch — Maternar en TikTok</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--negro:#0e0e0e;--crema:#f2ede4;--rojo:#c1351d;--gris:#8a8278;--gris-claro:#d6d0c8;--ancho:960px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--crema);color:var(--negro);font-family:'IBM Plex Sans',sans-serif;font-weight:300;line-height:1.7}
+header{border-bottom:2px solid var(--negro);padding:3rem 2rem 2rem;max-width:var(--ancho);margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:end;gap:2rem}
+.titulo-principal{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;letter-spacing:-0.02em}
+.titulo-principal em{font-style:italic;color:var(--rojo)}
+.meta{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--gris);text-align:right;line-height:1.9;text-transform:uppercase;letter-spacing:.08em}
+.intro{max-width:var(--ancho);margin:0 auto;padding:2.5rem 2rem;border-bottom:1px solid var(--gris-claro);display:grid;grid-template-columns:2fr 1fr;gap:3rem}
+.intro-texto{font-size:.95rem;color:#3a3530}
+.intro-nota{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--gris);border-left:2px solid var(--rojo);padding-left:1rem;line-height:1.9}
+.entradas-barra{max-width:var(--ancho);margin:0 auto;padding:1.5rem 2rem 0;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border-bottom:1px solid var(--gris-claro)}
+.entrada-btn{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.4rem .9rem;border:1px solid var(--gris-claro);background:transparent;cursor:pointer;color:var(--gris);transition:all .15s}
+.entrada-btn:hover{border-color:var(--negro);color:var(--negro)}
+.entrada-btn.activa{background:var(--negro);color:var(--crema);border-color:var(--negro)}
+.btn-nueva{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.4rem .9rem;border:1px dashed var(--rojo);background:transparent;cursor:pointer;color:var(--rojo);margin-left:auto;transition:all .15s}
+.btn-nueva:hover{background:var(--rojo);color:var(--crema)}
+nav.aristas{max-width:var(--ancho);margin:0 auto;padding:0 2rem;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid var(--negro)}
+.arista-tab{padding:1rem 1.2rem;cursor:pointer;border-right:1px solid var(--gris-claro);transition:background .2s}
+.arista-tab:last-child{border-right:none}
+.arista-tab:hover{background:rgba(193,53,29,.05)}
+.arista-tab.activa{background:var(--negro);color:var(--crema)}
+.arista-tab.activa .arista-num{color:var(--rojo)}
+.arista-num{font-family:'IBM Plex Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.12em;color:var(--gris);display:block;margin-bottom:.3rem}
+.arista-nombre{font-family:'Playfair Display',serif;font-size:.95rem;line-height:1.2}
+.contenido{max-width:var(--ancho);margin:0 auto;padding:0 2rem}
+.panel{display:none;padding:2.5rem 0;animation:aparecer .25s ease}
+.panel.visible{display:block}
+@keyframes aparecer{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.campo{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1.2rem}
+.campo-label{font-family:'IBM Plex Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--rojo)}
+.campo input,.campo textarea{font-family:'IBM Plex Sans',sans-serif;font-size:.88rem;font-weight:300;color:var(--negro);background:transparent;border:none;border-bottom:1px solid var(--gris-claro);padding:.4rem 0;width:100%;outline:none;resize:none;line-height:1.5;transition:border-color .15s}
+.campo input:focus,.campo textarea:focus{border-bottom-color:var(--negro)}
+.campo textarea{min-height:80px}
+.campo textarea.alta{min-height:120px}
+.superficie-grid{display:grid;grid-template-columns:auto 1fr;gap:2.5rem;align-items:start}
+.video-placeholder{background:var(--negro);width:140px;aspect-ratio:9/16;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gris);font-family:'IBM Plex Mono',monospace;font-size:.62rem;text-align:center;gap:.6rem;position:relative;overflow:hidden;flex-shrink:0}
+.video-placeholder::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 10px,rgba(255,255,255,.015) 10px,rgba(255,255,255,.015) 11px)}
+.play-icon{width:36px;height:36px;border:1px solid var(--gris);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;position:relative;z-index:1}
+.url-mini{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gris) !important;border-bottom:1px dashed var(--gris-claro) !important;margin-top:.5rem;text-align:center;width:140px}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem;align-items:center}
+.tag-item{display:inline-flex;align-items:center;gap:.3rem;font-family:'IBM Plex Mono',monospace;font-size:.68rem;background:var(--negro);color:var(--crema);padding:.15rem .5rem}
+.tag-item button{background:none;border:none;color:var(--gris);cursor:pointer;font-size:.7rem;padding:0;line-height:1}
+.tag-item button:hover{color:var(--rojo)}
+.emo-item{display:inline-flex;align-items:center;gap:.3rem;font-family:'IBM Plex Mono',monospace;font-size:.65rem;border:1px solid var(--rojo);color:var(--rojo);padding:.1rem .5rem;text-transform:uppercase;letter-spacing:.06em}
+.emo-item button{background:none;border:none;color:var(--gris);cursor:pointer;font-size:.7rem;padding:0}
+.tag-input{font-family:'IBM Plex Mono',monospace !important;font-size:.68rem !important;border:1px dashed var(--gris-claro) !important;border-bottom:1px dashed var(--gris-claro) !important;padding:.15rem .5rem !important;width:110px;background:transparent;outline:none;color:var(--negro)}
+.intensidad-barra{display:flex;align-items:center;gap:4px;margin-top:.4rem}
+.int-label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--gris);text-transform:uppercase;letter-spacing:.08em;margin-right:.4rem}
+.bloque{width:20px;height:8px;background:var(--gris-claro);cursor:pointer;transition:background .15s}
+.bloque.lleno{background:var(--rojo)}
+.bloque:hover{background:rgba(193,53,29,.5)}
+.cita-wrap{position:relative;margin:.5rem 0}
+.cita-wrap::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rojo)}
+.cita-wrap textarea{font-family:'Playfair Display',serif !important;font-style:italic;font-size:1rem !important;padding-left:1.2rem !important;border-bottom:none !important;background:rgba(193,53,29,.03) !important;min-height:70px}
+.teoria-entrada{margin-bottom:2.5rem;padding-bottom:2.5rem;border-bottom:1px dashed var(--gris-claro)}
+.teoria-entrada:last-child{border-bottom:none}
+.teoria-concepto{font-family:'IBM Plex Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--rojo);margin-bottom:.4rem}
+.teoria-nota{font-size:.83rem;color:var(--gris);margin-bottom:1rem;line-height:1.6}
+.teoria-dialogo{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1rem}
+.dialogo-bloque{padding:1rem;border:1px solid var(--gris-claro)}
+.dialogo-bloque-label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gris);margin-bottom:.5rem}
+.barra-guardar{max-width:var(--ancho);margin:0 auto;padding:1rem 2rem;display:flex;align-items:center;gap:1rem;border-top:1px solid var(--gris-claro)}
+.btn-guardar{font-family:'IBM Plex Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;padding:.5rem 1.2rem;background:var(--negro);color:var(--crema);border:none;cursor:pointer;transition:background .15s}
+.btn-guardar:hover{background:var(--rojo)}
+.guardado-msg{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gris);text-transform:uppercase;letter-spacing:.08em;opacity:0;transition:opacity .3s}
+.guardado-msg.visible{opacity:1}
+footer{max-width:var(--ancho);margin:2rem auto 0;padding:1.2rem 2rem;border-top:2px solid var(--negro);display:flex;justify-content:space-between;align-items:center}
+footer p{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:var(--gris);text-transform:uppercase;letter-spacing:.08em}
+.gestus-label{font-family:'Playfair Display',serif;font-style:italic;font-size:.85rem;color:var(--rojo)}
+@media(max-width:640px){.intro,nav.aristas{grid-template-columns:1fr}.header{grid-template-columns:1fr}.superficie-grid{grid-template-columns:1fr}.teoria-dialogo{grid-template-columns:1fr}.arista-tab{border-right:none;border-bottom:1px solid var(--gris-claro)}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="titulo-principal">Maternar<br>en <em>TikTok</em></h1>
+  <div class="meta">Modellbuch digital<br>Artefacto de pensamiento<br>Johanna A. Alférez C.<br>Maestría en Estudios<br>Culturales Latinoamericanos<br>PUJ · 2026</div>
+</header>
+
+<section class="intro">
+  <p class="intro-texto">Este artefacto de pensamiento está inspirado en el <em>Modellbuch</em> brechtiano. No es un informe sobre la investigación: es la investigación hecha objeto. Cada entrada documenta un video de madre creadora en TikTok desde tres aristas simultáneas —la superficie del video, la afectación de quien investiga, y el diálogo teórico.</p>
+  <div class="intro-nota">"Las emociones no son propiedades privadas que residen dentro de los sujetos, sino que funcionan como una economía donde el sentimiento se produce como efecto del contacto y la circulación entre cuerpos y objetos."<br><br>— Sara Ahmed,<br><em>The Cultural Politics of Emotion</em>, 2014</div>
+</section>
+
+<div class="entradas-barra" id="entradas-barra">
+  <button class="entrada-btn activa" onclick="cambiarEntrada(0,this)">Entrada 01</button>
+  <button class="btn-nueva" onclick="nuevaEntrada()">+ Nueva entrada</button>
+</div>
+
+<nav class="aristas">
+  <div class="arista-tab activa" onclick="mostrarPanel('superficie',this)">
+    <span class="arista-num">Arista I</span>
+    <span class="arista-nombre">Superficie<br>del video</span>
+  </div>
+  <div class="arista-tab" onclick="mostrarPanel('afectacion',this)">
+    <span class="arista-num">Arista II</span>
+    <span class="arista-nombre">Afectación<br>de la investigadora</span>
+  </div>
+  <div class="arista-tab" onclick="mostrarPanel('teoria',this)">
+    <span class="arista-num">Arista III</span>
+    <span class="arista-nombre">Diálogo<br>teórico</span>
+  </div>
+</nav>
+
+<div class="contenido">
+
+<div class="panel visible" id="panel-superficie">
+  <div class="superficie-grid">
+    <div>
+      <div class="video-placeholder" id="video-preview">
+        <div class="play-icon">▶</div>
+        <span style="position:relative;z-index:1">pega el enlace<br>del video abajo</span>
+      </div>
+      <div class="campo" style="margin-top:.8rem;width:140px">
+        <input type="text" class="url-mini" id="video-url" placeholder="URL del video" oninput="previsualizarVideo(this.value)">
+      </div>
+      <span id="info-extraida" style="font-family:'IBM Plex Mono',monospace;font-size:.55rem;color:var(--gris);display:block;width:140px;margin-top:.2rem"></span>
+    </div>
+    <div>
+      <div class="campo"><span class="campo-label">Creadora / usuario</span><input type="text" id="creadora" placeholder="@usuario"></div>
+      <div class="campo"><span class="campo-label">Duración</span><input type="text" id="duracion" placeholder="ej. 47 seg · vertical 9:16"></div>
+      <div class="campo"><span class="campo-label">Fecha de publicación</span><input type="text" id="fecha" placeholder="ej. marzo 2024"></div>
+      <div class="campo">
+        <span class="campo-label">Hashtags — escribe y presiona Enter</span>
+        <div class="tags-wrap" id="hashtags-wrap">
+          <input type="text" class="tag-input" id="hashtag-input" placeholder="#agregar" onkeydown="agregarTag(event,'hashtag')">
+        </div>
+      </div>
+      <div class="campo"><span class="campo-label">Métricas (likes · comentarios · compartidos)</span><input type="text" id="metricas" placeholder="ej. 12.4k · 340 · 890"></div>
+      <div class="campo"><span class="campo-label">Descripción densa de la puesta en escena</span><textarea class="alta" id="descripcion" placeholder="Encuadre, gestualidad, objetos domésticos, ritmo, silencio, mirada a cámara, uso del sonido..."></textarea></div>
+      <div class="campo"><span class="campo-label">Gestus — ¿qué contradicción condensa este gesto materno?</span><textarea id="gestus" placeholder="El momento en que el cuerpo hace visible una tensión normativa, afectiva o algorítmica..."></textarea></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-afectacion">
+  <div class="campo"><span class="campo-label">Fecha y duración de la sesión de scrolling</span><input type="text" id="sesion-fecha" placeholder="ej. 15 de abril · 40 minutos"></div>
+  <div class="campo"><span class="campo-label">Nivel de fatiga al inicio de la sesión</span><input type="text" id="fatiga" placeholder="ej. alta — llevaba una hora navegando sin parar"></div>
+  <div class="campo"><span class="campo-label">¿Qué detuvo el scroll? (visual, sonoro, textual, emocional)</span><textarea id="detuvo-scroll" placeholder="Describe el momento exacto de la pausa..."></textarea></div>
+  <div class="campo">
+    <span class="campo-label">Anotación afectiva — escribe como en el diario de campo</span>
+    <div class="cita-wrap"><textarea id="anotacion-afecto" placeholder="Lo que sentí, lo que me pregunté, lo que se pegó..."></textarea></div>
+  </div>
+  <div class="campo">
+    <span class="campo-label">Emociones movilizadas — escribe y presiona Enter</span>
+    <div class="tags-wrap" id="emociones-wrap">
+      <input type="text" class="tag-input" id="emocion-input" placeholder="agregar emoción" onkeydown="agregarTag(event,'emocion')">
+    </div>
+  </div>
+  <div class="campo">
+    <span class="campo-label">Intensidad afectiva (haz clic)</span>
+    <div class="intensidad-barra">
+      <span class="int-label">1 → 5</span>
+      <div class="bloque" onclick="setIntensidad(1)"></div>
+      <div class="bloque" onclick="setIntensidad(2)"></div>
+      <div class="bloque" onclick="setIntensidad(3)"></div>
+      <div class="bloque" onclick="setIntensidad(4)"></div>
+      <div class="bloque" onclick="setIntensidad(5)"></div>
+    </div>
+  </div>
+  <div class="campo"><span class="campo-label">Preguntas emergentes</span><textarea id="preguntas" placeholder="¿Qué preguntas teóricas abre este video? ¿Qué no logra explicar el marco aún?"></textarea></div>
+</div>
+
+<div class="panel" id="panel-teoria">
+  <div class="teoria-entrada">
+    <p class="teoria-concepto">Plataformización · Van Dijck, Poell & De Waal (2018)</p>
+    <p class="teoria-nota">La plataformización designa el proceso mediante el cual las infraestructuras digitales se convierten en estructuras organizadoras de la vida social. En TikTok, la maternidad no se representa simplemente en la plataforma: se organiza según sus lógicas.</p>
+    <div class="teoria-dialogo">
+      <div class="dialogo-bloque"><p class="dialogo-bloque-label">¿Qué hace el video con este concepto?</p><textarea id="tp-video" placeholder="¿Cómo la lógica del video corto condiciona lo que esta madre puede mostrar y lo que debe omitir?"></textarea></div>
+      <div class="dialogo-bloque"><p class="dialogo-bloque-label">¿Qué ilumina el concepto en este video?</p><textarea id="tp-concepto" placeholder="¿Qué produce el algoritmo aquí? ¿Qué maternidad hace visible y cuál invisibiliza?"></textarea></div>
+    </div>
+  </div>
+  <div class="teoria-entrada">
+    <p class="teoria-concepto">Economía afectiva · Pegajosidad · Ahmed (2014)</p>
+    <p class="teoria-nota">Los afectos circulan socialmente y se adhieren a signos que acumulan valor afectivo. La pegajosidad es un efecto de la historia de contactos, no una propiedad del objeto.</p>
+    <div class="teoria-dialogo">
+      <div class="dialogo-bloque"><p class="dialogo-bloque-label">¿Qué hace el video con este concepto?</p><textarea id="ta-video" placeholder="¿Qué emoción se adhiere a este gesto materno? ¿A qué cuerpo se pega el afecto que circula?"></textarea></div>
+      <div class="dialogo-bloque"><p class="dialogo-bloque-label">¿Qué ilumina el concepto en este video?</p><textarea id="ta-concepto" placeholder="¿Cómo la afectación de la investigadora es síntoma de una economía afectiva más amplia?"></textarea></div>
+    </div>
+  </div>
+  <div class="teoria-entrada">
+    <p class="teoria-concepto">Maternidad algorítmica — categoría en elaboración</p>
+    <p class="teoria-nota">Forma de representación, circulación y regulación de los sentidos de la maternidad donde la visibilidad depende de lógicas algorítmicas, economías de atención y dinámicas afectivas.</p>
+    <div class="teoria-dialogo">
+      <div class="dialogo-bloque"><p class="dialogo-bloque-label">¿Qué hace el video con este concepto?</p><textarea id="tm-video" placeholder="¿Esta maternidad es visible porque el algoritmo la posicionó o a pesar de él?"></textarea></div>
+      <div class="dialogo-bloque"><p class="dialogo-bloque-label">¿Qué ilumina el concepto en este video?</p><textarea id="tm-concepto" placeholder="¿Qué condiciones de inteligibilidad hicieron circular este contenido?"></textarea></div>
+    </div>
+  </div>
+  <div class="campo"><span class="campo-label">Interseccionalidad — ¿qué marcadores de diferencia aparecen o se silencian?</span><textarea class="alta" id="interseccionalidad" placeholder="Clase, raza, territorio, disidencia sexogenérica... ¿qué enuncia el video y qué omite?"></textarea></div>
+</div>
+
+</div>
+
+<div class="barra-guardar">
+  <button class="btn-guardar" onclick="guardar()">Guardar / Descargar entradas</button>
+  <span class="guardado-msg" id="guardado-msg">Guardado</span>
+</div>
+
+<footer>
+  <p>Modellbuch · Maternar en TikTok · PUJ 2026</p>
+  <span class="gestus-label">el gesto que detiene el scroll</span>
+</footer>
+
+<script>
+let entradaActual = 0;
+let datos = [vaciar()];
+
+function vaciar(){
+  return {videoUrl:'',creadora:'',duracion:'',fecha:'',hashtags:[],metricas:'',descripcion:'',gestus:'',
+    sesionFecha:'',fatiga:'',detuvoscroll:'',anotacion:'',emociones:[],intensidad:0,preguntas:'',
+    tpVideo:'',tpConcepto:'',taVideo:'',taConcepto:'',tmVideo:'',tmConcepto:'',interseccionalidad:''};
+}
+
+function leer(){
+  const d = datos[entradaActual];
+  d.videoUrl=g('video-url');d.creadora=g('creadora');d.duracion=g('duracion');d.fecha=g('fecha');
+  d.metricas=g('metricas');d.descripcion=g('descripcion');d.gestus=g('gestus');
+  d.sesionFecha=g('sesion-fecha');d.fatiga=g('fatiga');d.detuvoscroll=g('detuvo-scroll');
+  d.anotacion=g('anotacion-afecto');d.preguntas=g('preguntas');
+  d.tpVideo=g('tp-video');d.tpConcepto=g('tp-concepto');
+  d.taVideo=g('ta-video');d.taConcepto=g('ta-concepto');
+  d.tmVideo=g('tm-video');d.tmConcepto=g('tm-concepto');
+  d.interseccionalidad=g('interseccionalidad');
+}
+
+function escribir(idx){
+  const d = datos[idx];
+  s('video-url',d.videoUrl);s('creadora',d.creadora);s('duracion',d.duracion);s('fecha',d.fecha);
+  s('metricas',d.metricas);s('descripcion',d.descripcion);s('gestus',d.gestus);
+  s('sesion-fecha',d.sesionFecha);s('fatiga',d.fatiga);s('detuvo-scroll',d.detuvoscroll);
+  s('anotacion-afecto',d.anotacion);s('preguntas',d.preguntas);
+  s('tp-video',d.tpVideo);s('tp-concepto',d.tpConcepto);
+  s('ta-video',d.taVideo);s('ta-concepto',d.taConcepto);
+  s('tm-video',d.tmVideo);s('tm-concepto',d.tmConcepto);
+  s('interseccionalidad',d.interseccionalidad);
+  renderTags('hashtags-wrap','hashtag-input',d.hashtags,'hashtag');
+  renderTags('emociones-wrap','emocion-input',d.emociones,'emocion');
+  setIntensidad(d.intensidad,false);
+  document.getElementById('video-preview').style.backgroundImage='';
+  previsualizarVideo(d.videoUrl);
+}
+
+function g(id){const el=document.getElementById(id);return el?el.value:'';}
+function s(id,val){const el=document.getElementById(id);if(el)el.value=val||'';}
+
+function cambiarEntrada(idx,btn){
+  leer();entradaActual=idx;escribir(idx);
+  document.querySelectorAll('.entrada-btn').forEach(b=>b.classList.remove('activa'));
+  btn.classList.add('activa');
+}
+
+function nuevaEntrada(){
+  leer();datos.push(vaciar());
+  const idx=datos.length-1;
+  const barra=document.getElementById('entradas-barra');
+  const btnNueva=barra.querySelector('.btn-nueva');
+  const btn=document.createElement('button');
+  btn.className='entrada-btn';
+  btn.textContent='Entrada '+(idx<9?'0':'')+(idx+1);
+  btn.onclick=function(){cambiarEntrada(idx,this);};
+  barra.insertBefore(btn,btnNueva);
+  cambiarEntrada(idx,btn);
+}
+
+function mostrarPanel(nombre,tab){
+  leer();
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('visible'));
+  document.querySelectorAll('.arista-tab').forEach(t=>t.classList.remove('activa'));
+  document.getElementById('panel-'+nombre).classList.add('visible');
+  tab.classList.add('activa');
+}
+
+function renderTags(wrapId,inputId,arr,tipo){
+  const wrap=document.getElementById(wrapId);
+  wrap.innerHTML='';
+  arr.forEach(v=>addTagDOM(wrap,v,arr,tipo));
+  const inp=document.createElement('input');
+  inp.type='text';inp.className='tag-input';inp.id=inputId;
+  inp.placeholder=tipo==='hashtag'?'#agregar':'agregar emoción';
+  inp.onkeydown=function(e){agregarTag(e,tipo);};
+  wrap.appendChild(inp);
+}
+
+function addTagDOM(wrap,val,arr,tipo){
+  const span=document.createElement('span');
+  span.className=tipo==='hashtag'?'tag-item':'emo-item';
+  span.textContent=tipo==='hashtag'?'#'+val:val;
+  const btn=document.createElement('button');
+  btn.textContent='×';
+  btn.onclick=function(){
+    const i=arr.indexOf(val);if(i>-1)arr.splice(i,1);span.remove();
+  };
+  span.appendChild(btn);
+  wrap.appendChild(span);
+}
+
+function agregarTag(e,tipo){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const inputId=tipo==='hashtag'?'hashtag-input':'emocion-input';
+    const wrapId=tipo==='hashtag'?'hashtags-wrap':'emociones-wrap';
+    const inp=document.getElementById(inputId);
+    let val=inp.value.trim();
+    if(tipo==='hashtag')val=val.replace(/^#/,'');
+    if(!val)return;
+    const arr=tipo==='hashtag'?datos[entradaActual].hashtags:datos[entradaActual].emociones;
+    arr.push(val);
+    const wrap=document.getElementById(wrapId);
+    addTagDOM(wrap,val,arr,tipo);
+    wrap.appendChild(inp);
+    inp.value='';
+  }
+}
+
+function setIntensidad(n,guardar=true){
+  if(guardar)datos[entradaActual].intensidad=n;
+  document.querySelectorAll('.intensidad-barra .bloque').forEach((b,i)=>{
+    b.classList.toggle('lleno',i<n);
+  });
+}
+
+function previsualizarVideo(url){
+  const p=document.getElementById('video-preview');
+  if(!url){
+    p.innerHTML='<div class="play-icon">▶</div><span style="position:relative;z-index:1">pega el enlace<br>del video abajo</span>';
+    p.style.backgroundImage='';
+    const info=document.getElementById('info-extraida');if(info)info.textContent='';
+    return;
+  }
+  p.innerHTML='<span style="font-size:.58rem;word-break:break-all;padding:.5rem;color:var(--gris);position:relative;z-index:1">🔗 '+url.substring(0,35)+'...</span>';
+  if(url.includes('tiktok.com')) extraerDatosTikTok(url);
+}
+
+function extraerDatosTikTok(url){
+  const p=document.getElementById('video-preview');
+  p.innerHTML='<span style="font-size:.58rem;padding:.5rem;color:var(--gris);position:relative;z-index:1">Extrayendo datos…</span>';
+
+  const userMatch = url.match(/@([^/?\s]+)/);
+  if(userMatch){
+    document.getElementById('creadora').value = '@' + userMatch[1];
+    datos[entradaActual].creadora = '@' + userMatch[1];
+  }
+
+  const tikwmUrl = 'https://tikwm.com/api/?url=' + encodeURIComponent(url);
+  fetch(tikwmUrl)
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(res => {
+      if(res.code !== 0 || !res.data) throw new Error('Sin datos');
+      const d = res.data;
+
+      if(d.author){
+        const nombre = '@' + (d.author.unique_id || d.author.nickname);
+        document.getElementById('creadora').value = nombre;
+        datos[entradaActual].creadora = nombre;
+      }
+
+      if(d.title){
+        const hashtags = d.title.match(/#(\w+)/g) || [];
+        const textoSinHash = d.title.replace(/#\w+/g, '').trim();
+        if(textoSinHash && !document.getElementById('descripcion').value){
+          document.getElementById('descripcion').value = textoSinHash;
+          datos[entradaActual].descripcion = textoSinHash;
+        }
+        if(hashtags.length && datos[entradaActual].hashtags.length === 0){
+          datos[entradaActual].hashtags = hashtags.map(h => h.replace('#',''));
+          renderTags('hashtags-wrap','hashtag-input',datos[entradaActual].hashtags,'hashtag');
+        }
+      }
+
+      if(d.duration){
+        const dur = d.duration + ' seg · vertical 9:16';
+        document.getElementById('duracion').value = dur;
+        datos[entradaActual].duracion = dur;
+      }
+
+      if(d.create_time){
+        const fecha = new Date(d.create_time * 1000);
+        const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+        const fechaStr = fecha.getDate() + ' de ' + meses[fecha.getMonth()] + ' de ' + fecha.getFullYear();
+        document.getElementById('fecha').value = fechaStr;
+        datos[entradaActual].fecha = fechaStr;
+      }
+
+      const formatNum = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'k' : String(n);
+      const metricas = [
+        formatNum(d.play_count||0) + ' views',
+        formatNum(d.digg_count||0) + ' likes',
+        formatNum(d.comment_count||0) + ' comentarios',
+        formatNum(d.share_count||0) + ' compartidos',
+        formatNum(d.collect_count||0) + ' guardados'
+      ].join(' · ');
+      document.getElementById('metricas').value = metricas;
+      datos[entradaActual].metricas = metricas;
+
+      if(d.cover){
+        p.style.backgroundImage = 'url(' + d.cover + ')';
+        p.style.backgroundSize = 'cover';
+        p.style.backgroundPosition = 'center';
+        p.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div class="play-icon" style="background:rgba(0,0,0,.5);border-color:rgba(255,255,255,.7)"><span style="color:#fff">▶</span></div></a>';
+      }
+
+      const info = document.getElementById('info-extraida');
+      if(info) info.textContent = 'Datos extraídos · ' + (d.author ? d.author.nickname : '');
+    })
+    .catch(err => {
+      p.innerHTML='<span style="font-size:.58rem;word-break:break-all;padding:.5rem;color:var(--rojo);position:relative;z-index:1">No se pudo extraer<br>datos del video</span>';
+    });
+}
+
+function guardar(){
+  leer();
+  const json=JSON.stringify(datos,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='modellbuch_entradas.json';
+  a.click();
+  const msg=document.getElementById('guardado-msg');
+  msg.textContent='Descargado · '+new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  msg.classList.add('visible');
+  setTimeout(()=>msg.classList.remove('visible'),3000);
+}
+
+escribir(0);
+</script>
+</body>
+</html>
